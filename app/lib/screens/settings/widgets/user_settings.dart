@@ -5,6 +5,7 @@ import 'package:reactive_forms/reactive_forms.dart';
 import 'package:scimovement/api/classes.dart';
 import 'package:scimovement/models/auth.dart';
 import 'package:scimovement/screens/settings/widgets/form_dropdown.dart';
+import 'package:scimovement/screens/settings/widgets/injury_fields.dart';
 import 'package:scimovement/theme/theme.dart';
 import 'package:scimovement/widgets/button.dart';
 import 'package:scimovement/widgets/snackbar_message.dart';
@@ -35,6 +36,15 @@ class UserSettings extends HookWidget {
     ),
     'gender': FormControl<Gender>(value: user.gender, validators: []),
     'condition': FormControl<Condition>(value: user.condition, validators: []),
+    'injuryCompleteness': FormControl<InjuryCompleteness>(
+      value: user.injuryCompleteness,
+    ),
+    'mobility': FormControl<Mobility>(value: user.mobility),
+    'injuryDate': FormControl<DateTime>(value: user.injuryDate),
+    'birthYear': FormControl<int>(
+      value: user.birthYear,
+      validators: [Validators.min(1900), Validators.max(DateTime.now().year)],
+    ),
   });
 
   @override
@@ -63,6 +73,8 @@ class UserSettings extends HookWidget {
             ),
             AppTheme.spacer,
             ConditionDropDown(form: form, readOnly: !editing.value),
+            AppTheme.spacer,
+            InjuryFields(form: form, readOnly: !editing.value),
             AppTheme.spacer,
             FormDropdown(
               form: form,
@@ -207,8 +219,16 @@ class SubmitButton extends ConsumerWidget {
                   'password': form.value['password'],
                   'weight': form.value['weight'],
                   'injuryLevel': form.value['injuryLevel'],
-                  'gender': (form.value['gender'] as Gender).name,
-                  'condition': (form.value['condition'] as Condition).name,
+                  'gender': (form.value['gender'] as Gender?)?.name,
+                  'condition': (form.value['condition'] as Condition?)?.name,
+                  'injuryCompleteness':
+                      (form.value['injuryCompleteness'] as InjuryCompleteness?)
+                          ?.name,
+                  'mobility': (form.value['mobility'] as Mobility?)?.name,
+                  'birthYear': form.value['birthYear'] as int?,
+                  'injuryDate': (form.value['injuryDate'] as DateTime?)
+                      ?.toIso8601String()
+                      .substring(0, 10),
                 });
               } catch (e) {
                 return;

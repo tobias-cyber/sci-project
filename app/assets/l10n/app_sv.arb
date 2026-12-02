@@ -459,5 +459,16 @@
     "failedToLoadImage": "Kunde inte ladda bilden",
     "tryAgain": "Försök igen",
     "error": "Fel",
-    "kcal": "kcal"
+    "kcal": "kcal",
+    "injuryCompleteness": "Skadans omfattning (komplett/inkomplett)",
+    "injuryComplete": "Komplett skada",
+    "injuryIncomplete": "Inkomplett skada",
+    "dontKnow": "Vet inte",
+    "mobility": "Hur förflyttar du dig?",
+    "mobilityWheelchair": "Rullstol",
+    "mobilityWalking": "Går",
+    "mobilityBoth": "Både rullstol och går",
+    "injuryDate": "Datum för skadan",
+    "yearsSinceInjury": "år sedan skadan",
+    "birthYear": "Födelseår"
 }

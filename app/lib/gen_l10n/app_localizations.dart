@@ -2497,6 +2497,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'kcal'**
   String get kcal;
+
+  /// No description provided for @injuryCompleteness.
+  ///
+  /// In en, this message translates to:
+  /// **'Type of injury (complete/incomplete)'**
+  String get injuryCompleteness;
+
+  /// No description provided for @injuryComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete injury'**
+  String get injuryComplete;
+
+  /// No description provided for @injuryIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete injury'**
+  String get injuryIncomplete;
+
+  /// No description provided for @dontKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t know'**
+  String get dontKnow;
+
+  /// No description provided for @mobility.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you get around?'**
+  String get mobility;
+
+  /// No description provided for @mobilityWheelchair.
+  ///
+  /// In en, this message translates to:
+  /// **'Wheelchair'**
+  String get mobilityWheelchair;
+
+  /// No description provided for @mobilityWalking.
+  ///
+  /// In en, this message translates to:
+  /// **'Walking'**
+  String get mobilityWalking;
+
+  /// No description provided for @mobilityBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both wheelchair and walking'**
+  String get mobilityBoth;
+
+  /// No description provided for @injuryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of injury'**
+  String get injuryDate;
+
+  /// No description provided for @yearsSinceInjury.
+  ///
+  /// In en, this message translates to:
+  /// **'years since injury'**
+  String get yearsSinceInjury;
+
+  /// No description provided for @birthYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year of birth'**
+  String get birthYear;
 }
 
 class _AppLocalizationsDelegate

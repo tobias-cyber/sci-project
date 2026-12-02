@@ -206,7 +206,15 @@ class NotificationSettings {
   }
 }
 
+enum InjuryCompleteness { complete, incomplete, unknown }
+
+enum Mobility { wheelchair, walking, both }
+
 class User {
+  final InjuryCompleteness? injuryCompleteness;
+  final Mobility? mobility;
+  final DateTime? injuryDate;
+  final int? birthYear;
   final String id;
   final String? email;
   final double? weight;
@@ -225,6 +233,10 @@ class User {
     this.gender,
     this.condition,
     this.injuryLevel,
+    this.injuryCompleteness,
+    this.mobility,
+    this.injuryDate,
+    this.birthYear,
     this.hasData = true,
     this.deviceId,
   });
@@ -239,6 +251,11 @@ class User {
           ? conditionFromString(json['condition'])
           : null,
       injuryLevel: json['injuryLevel'] ?? 0,
+      injuryCompleteness: InjuryCompleteness.values
+          .asNameMap()[json['injuryCompleteness']],
+      mobility: Mobility.values.asNameMap()[json['mobility']],
+      injuryDate: DateTime.tryParse(json['injuryDate'] ?? ''),
+      birthYear: json['birthYear'],
       deviceId: json['deviceId'] ?? '',
       hasData: json['hasData'] ?? false,
       notificationSettings: json['notificationSettings'] != null
@@ -254,6 +271,10 @@ class User {
       'gender': gender.toString(),
       'condition': condition.toString(),
       'injuryLevel': injuryLevel,
+      'injuryCompleteness': injuryCompleteness?.name,
+      'mobility': mobility?.name,
+      'birthYear': birthYear,
+      'injuryDate': injuryDate?.toIso8601String().substring(0, 10),
     };
   }
 }

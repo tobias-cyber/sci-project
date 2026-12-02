@@ -1307,4 +1307,37 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get kcal => 'kcal';
+
+  @override
+  String get injuryCompleteness => 'Skadans omfattning (komplett/inkomplett)';
+
+  @override
+  String get injuryComplete => 'Komplett skada';
+
+  @override
+  String get injuryIncomplete => 'Inkomplett skada';
+
+  @override
+  String get dontKnow => 'Vet inte';
+
+  @override
+  String get mobility => 'Hur förflyttar du dig?';
+
+  @override
+  String get mobilityWheelchair => 'Rullstol';
+
+  @override
+  String get mobilityWalking => 'Går';
+
+  @override
+  String get mobilityBoth => 'Både rullstol och går';
+
+  @override
+  String get injuryDate => 'Datum för skadan';
+
+  @override
+  String get yearsSinceInjury => 'år sedan skadan';
+
+  @override
+  String get birthYear => 'Födelseår';
 }

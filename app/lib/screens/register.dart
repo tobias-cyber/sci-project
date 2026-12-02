@@ -6,6 +6,7 @@ import 'package:reactive_forms/reactive_forms.dart';
 import 'package:scimovement/api/classes.dart';
 import 'package:scimovement/models/auth.dart';
 import 'package:scimovement/screens/settings/widgets/form_dropdown.dart';
+import 'package:scimovement/screens/settings/widgets/injury_fields.dart';
 import 'package:scimovement/screens/settings/widgets/user_settings.dart';
 import 'package:scimovement/theme/theme.dart';
 import 'package:scimovement/widgets/button.dart';
@@ -31,6 +32,12 @@ class RegisterScreen extends HookConsumerWidget {
       'injuryLevel': FormControl<int>(value: null, validators: []),
       'gender': FormControl<Gender>(value: null, validators: []),
       'condition': FormControl<Condition>(value: null, validators: []),
+      'birthYear': FormControl<int>(
+        validators: [Validators.min(1900), Validators.max(DateTime.now().year)],
+      ),
+      'injuryCompleteness': FormControl<InjuryCompleteness>(),
+      'mobility': FormControl<Mobility>(),
+      'injuryDate': FormControl<DateTime>(),
     },
     validators: [Validators.mustMatch('password', 'verifyPassword')],
   );
@@ -86,6 +93,8 @@ class RegisterScreen extends HookConsumerWidget {
             ),
             AppTheme.separator,
             ConditionDropDown(form: form),
+            AppTheme.spacer,
+            InjuryFields(form: form),
             AppTheme.spacer,
             FormDropdown(
               form: form,
@@ -377,6 +386,13 @@ class RegisterScreen extends HookConsumerWidget {
     body['condition'] = condition?.name;
     body['gender'] = (formValues['gender'] as Gender?)?.name;
     body['weight'] = formValues['weight'];
+    body['birthYear'] = formValues['birthYear'];
+    body['injuryCompleteness'] =
+        (formValues['injuryCompleteness'] as InjuryCompleteness?)?.name;
+    body['mobility'] = (formValues['mobility'] as Mobility?)?.name;
+    body['injuryDate'] = (formValues['injuryDate'] as DateTime?)
+        ?.toIso8601String()
+        .substring(0, 10);
     if (condition == Condition.tetraplegic) {
       body['injuryLevel'] = formValues['injuryLevel'];
     }

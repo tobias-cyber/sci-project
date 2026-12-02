@@ -459,5 +459,16 @@
     "failedToLoadImage": "Failed to load image",
     "tryAgain": "Try again",
     "error": "Error",
-    "kcal": "kcal"
+    "kcal": "kcal",
+    "injuryCompleteness": "Type of injury (complete/incomplete)",
+    "injuryComplete": "Complete injury",
+    "injuryIncomplete": "Incomplete injury",
+    "dontKnow": "Don't know",
+    "mobility": "How do you get around?",
+    "mobilityWheelchair": "Wheelchair",
+    "mobilityWalking": "Walking",
+    "mobilityBoth": "Both wheelchair and walking",
+    "injuryDate": "Date of injury",
+    "yearsSinceInjury": "years since injury",
+    "birthYear": "Year of birth"
 }

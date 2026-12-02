@@ -35,6 +35,9 @@ export default {
           defaultValue: {},
         },
         injuryDate: DataTypes.DATEONLY,
+        injuryCompleteness: DataTypes.STRING,
+        mobility: DataTypes.STRING,
+        birthYear: DataTypes.INTEGER,
         testType: {
           type: DataTypes.STRING,
           field: 'test_type',
@@ -69,6 +72,9 @@ export default {
     injuryLevel,
     features,
     injuryDate,
+    injuryCompleteness,
+    mobility,
+    birthYear,
   }: {
     email: string
     password: string
@@ -78,6 +84,9 @@ export default {
     injuryLevel?: number
     features?: Record<string, boolean>
     injuryDate?: string
+    injuryCompleteness?: string
+    mobility?: string
+    birthYear?: number
   }) => {
     const lastAssignedUser = await UserModel.findOne({
       attributes: ['testType'],
@@ -99,6 +108,9 @@ export default {
       injuryLevel,
       features: features ?? {},
       injuryDate,
+      injuryCompleteness,
+      mobility,
+      birthYear,
       notificationSettings: {
         activity: true,
         data: true,

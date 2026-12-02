@@ -37,6 +37,20 @@ const user = Joi.object({
     .optional()
     .allow(null),
   injuryDate: Joi.string().isoDate().optional().allow(null),
+  birthYear: Joi.number()
+    .integer()
+    .min(1900)
+    .max(new Date().getFullYear())
+    .optional()
+    .allow(null),
+  injuryCompleteness: Joi.string()
+    .valid('complete', 'incomplete', 'unknown')
+    .optional()
+    .allow(null),
+  mobility: Joi.string()
+    .valid('wheelchair', 'walking', 'both')
+    .optional()
+    .allow(null),
 })
 
 export interface UserBodySchema extends ValidatedRequestSchema {
@@ -59,6 +73,9 @@ export interface UserBodySchema extends ValidatedRequestSchema {
     }
     features?: Record<string, boolean>
     injuryDate?: string
+    birthYear?: number
+    injuryCompleteness?: 'complete' | 'incomplete' | 'unknown'
+    mobility?: 'wheelchair' | 'walking' | 'both'
   }
 }
 export const userBody = validator.body(user)

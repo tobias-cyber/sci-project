@@ -12,7 +12,9 @@ import 'package:scimovement/models/goals.dart';
 import 'package:scimovement/models/pagination.dart';
 import 'package:scimovement/models/watch/telemetry.dart';
 
-const String apiUrl = 'https://sci-api.prod.appadem.in';
+// Override for local testing: --dart-define=API_URL=http://localhost:4000
+const String apiUrl = String.fromEnvironment('API_URL',
+    defaultValue: 'https://sci-api.prod.appadem.in');
 // const String apiUrl = 'http://192.168.0.5:4000';
 // const String apiUrl = 'http://192.168.10.112:4000';
 // const String apiUrl = 'http://localhost:4000';

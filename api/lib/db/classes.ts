@@ -36,6 +36,9 @@ export class User extends Model<
   declare notificationSettings: CreationOptional<NotificationSettings>
   declare features: CreationOptional<UserFeatures>
   declare injuryDate: CreationOptional<string>
+  declare injuryCompleteness: CreationOptional<string>
+  declare mobility: CreationOptional<string>
+  declare birthYear: CreationOptional<number>
   declare testType: CreationOptional<'A' | 'B'>
   declare createdAt: CreationOptional<Date>
   declare email: CreationOptional<string>
