@@ -113,20 +113,6 @@ const checkForDataAndSendMessage = async (user: User) => {
 }
 
 const sendPressureReleaseReminder = async (user: User, goal: Goal) => {
-  const userHasData = await AccelCount.hasData(user.id)
-
-  if (userHasData) {
-    const activity = await activityForPeriod({
-      from: moment().subtract(10, 'minutes').toDate(),
-      to: new Date(),
-      id: user.id,
-    })
-    if (activity.minutesInactive <= 5) {
-      // user has been active in the last 5 minutes, no need to send a reminder
-      return
-    }
-  }
-
   const cacheKey =
     cacheKeyForType(MessageType.Goal, user) + '-' + goal.journalType
   const notification = await redis.get(cacheKey)
@@ -186,21 +172,34 @@ const fetchGoalsAndCheckReminders = async (user: User) => {
 }
 
 const sendMessages = async (user: User) => {
-  const hasData = await checkForDataAndSendMessage(user)
-  if (hasData && user.notificationSettings.activity) {
-    await checkActivityAndSendMessage(user)
+  // data and activity reminders keep their old window (08-20 server time)
+  if (moment().hour() >= 8 && moment().hour() < 20) {
+    const hasData = await checkForDataAndSendMessage(user)
+    if (hasData && user.notificationSettings.activity) {
+      await checkActivityAndSendMessage(user)
+    }
   }
 
-  await fetchGoalsAndCheckReminders(user)
+  // goal reminders run 08:00-22:00 Swedish time
+  const swedish = moment.tz('Europe/Stockholm')
+  if (swedish.hour() < 22 || (swedish.hour() === 22 && swedish.minute() === 0)) {
+    await fetchGoalsAndCheckReminders(user)
+  }
 }
 
 // run every other minute during the day
-const job = new CronJob('0 */2 8-19 * * *', async () => {
-  if (!UserModel) return
-  const users = await UserModel.getAll()
+const job = new CronJob(
+  '0 */2 8-22 * * *',
+  async () => {
+    if (!UserModel) return
+    const users = await UserModel.getAll()
 
-  await Promise.all(users.filter((u) => u.deviceId).map(sendMessages))
-})
+    await Promise.all(users.filter((u) => u.deviceId).map(sendMessages))
+  },
+  null,
+  false,
+  'Europe/Stockholm'
+)
 
 const sendJournalMessages = async (user: User) => {
   const cacheKey = cacheKeyForType(MessageType.Journal, user)

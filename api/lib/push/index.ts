@@ -23,7 +23,7 @@ const settings = {
   apn: {
     token: {
       key: fs.readFileSync(CERT_PATH),
-      keyId: '8DLWUFMYJ3',
+      keyId: 'AUR4NK22L7',
       teamId: '5KQ3D3FG5H',
     },
     production: process.env.NODE_ENV === 'production',
@@ -49,6 +49,7 @@ export const send = ({
   const body: PushNotifications.Data = {
     title: message.title,
     body: message.body,
+    sound: 'default',
     topic: process.env.APN_TOPIC,
   }
   if (action) {

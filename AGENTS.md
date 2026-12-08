@@ -27,3 +27,18 @@
 - Use concise, imperative commit subjects (“Support self-assessed activity bouts and energy”); add a brief body for context or references.
 - Rebase before raising a PR, summarise scope, list verification steps (command output snippets or UI screenshots), and link related issues.
 - Tag maintainers across API/App/Dashboard when changes span modules, and document follow-up tasks to keep infrastructure and analytics assets aligned.
+
+## Watch Firmware (PineTime / InfiniTime)
+The companion watch app is a fork of InfiniTime in a separate git repository, cloned as a sibling of this one: `../InfiniTime` (origin: https://github.com/tobias-cyber/InfiniTime, branch `main`). Agents working from this folder may read, edit and build it directly.
+
+- If it is missing: `git clone --recurse-submodules https://github.com/tobias-cyber/InfiniTime ../InfiniTime`
+- It has its own history: run git there with `git -C ../InfiniTime ...` and commit watch changes in that repository, not in this one.
+- Read `../InfiniTime/AGENTS.md` before working there (it tracks issues with `bd`).
+- Build instructions: `../InfiniTime/doc/buildWithDocker.md`.
+
+Where the two sides of the Bluetooth protocol live (change them together):
+- Phone: `app/lib/models/watch/` (`pinetime.dart` holds the service UUIDs and commands).
+- Watch: `../InfiniTime/src/components/ble/`. The accelerometer sync service (`adafac00-...`) is in `HeartRateService.*`, despite the name.
+- Notifications: the watch implements Alert Notification Service `0x1811` in `AlertNotificationService.*`.
+
+Released firmware zips are served to the app by `api/lib/routes/dfu/`. Participants' watches may run an older version than `main`.
