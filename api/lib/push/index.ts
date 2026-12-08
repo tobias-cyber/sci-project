@@ -57,5 +57,17 @@ export const send = ({
     body.expiry = Math.floor(Date.now() / 1000) + 3600
   }
 
-  return push.send([deviceId], body).catch(console.error)
+  return push
+    .send([deviceId], body)
+    .then((results) => {
+      // failed deliveries resolve normally, so they have to be checked here
+      for (const result of results) {
+        if (result.failure > 0) {
+          const reasons = result.message.map((m) => m.errorMsg).join(', ')
+          console.error(`Push failed (${result.method}): ${reasons}`)
+        }
+      }
+      return results
+    })
+    .catch(console.error)
 }

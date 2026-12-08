@@ -150,6 +150,8 @@ const sendBladderEmptyingReminder = async (user: User, goal: Goal) => {
   }
 }
 
+const MAX_GOAL_NOTIFICATIONS = 2
+
 const fetchGoalsAndCheckReminders = async (user: User) => {
   const goals = await GoalModel.find({ userId: user.id })
 
@@ -157,6 +159,16 @@ const fetchGoalsAndCheckReminders = async (user: User) => {
     const goalInfo = await getGoalInfo(user.id, goal)
 
     if (goalInfo.reminder && moment(goalInfo.reminder).isBefore(moment())) {
+      // at most two notifications per due reminder: logging an entry (or a new
+      // day) moves the due time, which starts a new count
+      const countKey = `${cacheKeyForType(MessageType.Goal, user)}-${goal.journalType}-${goalInfo.reminder.getTime()}`
+      const sent: number = (await redis.get(countKey)) ?? 0
+      const waiting = await redis.get(
+        cacheKeyForType(MessageType.Goal, user) + '-' + goal.journalType
+      )
+      if (sent >= MAX_GOAL_NOTIFICATIONS || waiting) continue
+      await redis.set(countKey, sent + 1, 60 * 60 * 24)
+
       switch (goal.journalType) {
         case JournalType.pressureRelease:
           await sendPressureReleaseReminder(user, goal)
