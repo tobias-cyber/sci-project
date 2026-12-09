@@ -46,11 +46,18 @@ export const getNextReminder = (goal: Goal, journal: Journal[]) => {
   return nextEntry.toDate()
 }
 
+export type GoalInfo = {
+  progress: number
+  recurrence?: number
+  reminder?: Date
+  reminderSource?: 'habit' | 'schedule'
+}
+
 export const getGoalInfo = async (
   userId: string,
   goal: Goal,
   date = new Date()
-) => {
+): Promise<GoalInfo> => {
   if (goal.type === GoalType.journal) {
     const journal = await JournalModel.find(
       {
