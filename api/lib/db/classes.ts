@@ -201,5 +201,7 @@ export class NotificationEvent extends Model<
   declare body: string
   declare timestamp: CreationOptional<Date>
   declare reason: string
+  declare pushAccepted: CreationOptional<boolean | null>
+  declare pushError: CreationOptional<string | null>
   declare userId: ForeignKey<User['id']>
 }

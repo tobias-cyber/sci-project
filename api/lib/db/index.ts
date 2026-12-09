@@ -32,5 +32,12 @@ export default async (conf?: DBProps) => {
   await init(sequelize)
   await sequelize.sync()
 
+  // sync() does not add columns to existing tables
+  if (conf) {
+    await sequelize.query(
+      'ALTER TABLE "NotificationEvents" ADD COLUMN IF NOT EXISTS "pushAccepted" BOOLEAN, ADD COLUMN IF NOT EXISTS "pushError" VARCHAR(255)'
+    )
+  }
+
   return sequelize
 }

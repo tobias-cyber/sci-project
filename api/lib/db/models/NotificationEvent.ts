@@ -29,6 +29,9 @@ export default {
           type: DataTypes.STRING,
           allowNull: false,
         },
+        // whether FCM/APNs accepted the push (null = unknown / older rows)
+        pushAccepted: DataTypes.BOOLEAN,
+        pushError: DataTypes.STRING,
         userId: {
           type: DataTypes.UUID,
           allowNull: false,
@@ -56,12 +59,16 @@ export default {
     timestamp,
     reason,
     userId,
+    pushAccepted,
+    pushError,
   }: {
     title: string
     body: string
     timestamp?: Date
     reason: string
     userId: string
+    pushAccepted?: boolean | null
+    pushError?: string | null
   }) =>
     NotificationEventModel.create({
       title,
@@ -69,6 +76,8 @@ export default {
       timestamp: timestamp ?? new Date(),
       reason,
       userId,
+      pushAccepted: pushAccepted ?? null,
+      pushError: pushError ?? null,
     }),
   find: ({
     userId,
@@ -95,7 +104,7 @@ export default {
     }
 
     return NotificationEventModel.findAll({
-      attributes: ['id', 'title', 'body', 'timestamp', 'reason', 'userId'],
+      attributes: ['id', 'title', 'body', 'timestamp', 'reason', 'userId', 'pushAccepted', 'pushError'],
       where,
       order: [['timestamp', 'ASC']],
     })

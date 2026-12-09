@@ -37,11 +37,20 @@ const sendNotificationAndLog = async ({
   reason: string
   action?: string
 }) => {
-  await push.send({
+  const results = await push.send({
     deviceId: user.deviceId,
     message,
     action,
   })
+  // undefined results means the send itself threw (already logged)
+  const pushAccepted = results ? results.every((r) => r.failure === 0) : false
+  const pushError = results
+    ? results
+        .flatMap((r) => r.message.map((m) => m.errorMsg))
+        .filter(Boolean)
+        .join(', ')
+        .slice(0, 255) || null
+    : 'send threw'
 
   try {
     await NotificationEventModel.save({
@@ -50,6 +59,8 @@ const sendNotificationAndLog = async ({
       timestamp: new Date(),
       userId: user.id,
       reason,
+      pushAccepted,
+      pushError,
     })
   } catch (error) {
     console.error('Failed to store notification event', error)
