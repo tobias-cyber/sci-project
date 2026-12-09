@@ -1,0 +1,12 @@
+# KI's BigIP terminates the public TLS (KI certificate) and re-encrypts to this
+# server on 443. Caddy uses a certificate from its own local CA for that hop.
+{
+	# Serve the same certificate to clients that send no SNI (e.g. the BigIP).
+	default_sni {$API_DOMAIN}
+}
+
+{$API_DOMAIN} {
+	tls internal
+	encode gzip
+	reverse_proxy api:4000
+}

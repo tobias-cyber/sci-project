@@ -3,4 +3,7 @@ data_old
 .DS_Store
 .npm
 
-deploy/secrets.yamldeploy/api.yaml
+deploy/secrets.yaml
+deploy/api.yaml
+.env
+api/lib/push/cert/

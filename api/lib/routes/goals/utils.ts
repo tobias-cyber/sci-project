@@ -2,6 +2,17 @@ import moment from 'moment-timezone'
 import { GoalType } from '../../constants.js'
 import { Goal, Journal } from '../../db/classes.js'
 import JournalModel from '../../db/models/Journal.js'
+import {
+  HISTORY_DAYS,
+  nextHabitReminder,
+  typicalSlots,
+} from './habits.js'
+
+// Timely reminders are off until TIMELY_REMINDERS=true, so deploying the code
+// changes nothing by itself.
+const timelyRemindersEnabled = () => process.env.TIMELY_REMINDERS === 'true'
+
+const HABIT_JOURNAL_TYPES: string[] = ['pressureRelease', 'bladderEmptying']
 
 const getGoalReccurence = (goal: Goal) => {
   const goalMinuteOfDay =
@@ -52,10 +63,42 @@ export const getGoalInfo = async (
       }
     )
 
-    return {
+    const base = {
       progress: journal.length,
       recurrence: getGoalReccurence(goal),
+    }
+
+    if (timelyRemindersEnabled() && HABIT_JOURNAL_TYPES.includes(goal.journalType)) {
+      const history = await JournalModel.find(
+        {
+          userId,
+          from: moment(date).subtract(HISTORY_DAYS + 1, 'days').toDate(),
+          to: date,
+        },
+        { type: goal.journalType }
+      )
+      const slots = typicalSlots(
+        history,
+        goal.value,
+        moment.tz(date, 'Europe/Stockholm').startOf('day')
+      )
+      // too little history: fall through to the fixed schedule below
+      if (slots.length > 0) {
+        return {
+          ...base,
+          // undefined once the day's usual times are used up: no more reminders today
+          reminder:
+            nextHabitReminder({ slots, todayEntries: journal, now: date }) ??
+            undefined,
+          reminderSource: 'habit',
+        }
+      }
+    }
+
+    return {
+      ...base,
       reminder: getNextReminder(goal, journal),
+      reminderSource: 'schedule',
     }
   }
   return {
