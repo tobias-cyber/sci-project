@@ -42,7 +42,7 @@ Bakgrund (rättad 2026-12-09, se `analysis/reminders/README.md`): av 55 392 mål
 
 ## Kända problem
 - Loggbokens tider (`Journals.t`) är telefonens lokala tid utan tidszon (`DateTime.now().toIso8601String()` i appen) och lagras som UTC. Alla analyser som jämför dem med serverns tid måste räkna om med `Europe/Stockholm`; det gäller även påminnelselogiken i `habits.ts` (`entryWallClock`).
-- Leverans av påminnelser går inte att mäta: 92 % av målpåminnelserna går till iOS, och API:t loggar bara avvisade pushar sedan 2026-12-08. Se `pushAccepted` i `NotificationEvents` (ej deployat) och `analysis/reminders/04-leverans.sh`.
+- Leverans av påminnelser går inte att mäta: 92 % av målpåminnelserna går till iOS, och API:t loggar bara avvisade pushar sedan 2026-12-08. `pushAccepted` i `NotificationEvents` är deployat (kontrollerat 2026-12-10) och visar om FCM/APNs tog emot pushen, inte om den visades. Se `analysis/reminders/04-leverans.sh`.
 - Loggbokens tider skickas i telefonens lokala tid utan tidszon och tolkas som UTC på servern. Nästa målpåminnelse kommer därför för sent (1–2 timmar i Sverige).
 - Servern går på UTC, så påminnelser utöver tryckavlastning och blåstömning kommer 1–2 timmar senare än schemat i koden antyder. Medvetet lämnat oförändrat.
 
