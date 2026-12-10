@@ -18,6 +18,7 @@ import {
   buildMorningPep,
   pepUserIds,
 } from './pep/index.js'
+import { selectPepRecipients } from './pep/recipients.js'
 
 enum MessageType {
   Activity = 'activity',
@@ -494,10 +495,11 @@ const sendPepOnce = async (
 
 const forEachPepUser = async (run: (user: User) => Promise<void>) => {
   if (!UserModel) return
-  for (const id of pepUserIds()) {
+  const ids = pepUserIds()
+  if (ids.length === 0) return
+  for (const user of selectPepRecipients(await UserModel.getAll(), ids)) {
     try {
-      const user = await UserModel.get(id)
-      if (user?.deviceId) await run(user)
+      await run(user)
     } catch (error) {
       console.error('Failed to send peppy notification', error)
     }

@@ -71,3 +71,13 @@ Går att göra utan appuppdatering, med nRF Connect. Det visar bara att klockans
 ## Att följa upp
 - Ljud på Android är inte testat.
 - Fråga deltagare (t.ex. dem som loggar) hur påminnelserna upplevs.
+
+## Mot NoSCoS 2027 (tillagt 2026-12-10)
+- Anonym feedback i appen (nästa appuppdatering), så att utvecklingen styrs av vad användarna vill ha.
+- Fråga i appen vilka som vill vara testare för nya funktioner.
+- Prova kommunikation i appen. Skild från den anonyma feedbacken, eftersom svar kräver att man vet vem som skrivit.
+- Utreda en klinisk plattform som kopplar data från appen till kliniken (etik, samtycke, GDPR, var data lagras, om den räknas som medicinteknisk produkt).
+
+## Peppnotiser (läget 2026-12-10)
+- På för alla (`PEP_USER_IDS=all,...` i `.env`). Lunchnotisen går till dem med ett mål eller klockdata senaste 7 dagarna, även 14 med mål men utan klockdata. Medvetet: få användare, liten risk.
+- Följ upp efter ett par veckor om någon av de 14 har börjat använda appen igen.

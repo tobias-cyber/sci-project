@@ -14,11 +14,14 @@ import {
 
 const TZ = 'Europe/Stockholm'
 const BASELINE_DAYS = 7
+// watch data this recent counts as having a watch
+const WATCH_DAYS = 7
+const LUNCH_GOAL_TYPES = ['pressureRelease', 'bladderEmptying']
 // the lunch message looks at 06:00-12:15
 const MORNING_FROM = { hour: 6, minute: 0 }
 const MORNING_TO = { hour: 12, minute: 15 }
 
-// Only these users get peppy notifications (comma separated ids). Empty = off.
+// Who gets peppy notifications: comma separated user ids and/or "all". Empty = off.
 export const pepUserIds = () =>
   (process.env.PEP_USER_IDS ?? '')
     .split(',')
@@ -120,8 +123,25 @@ export const buildGoalPeps = async (userId: string, now = new Date()) => {
   return peps
 }
 
+const hasWatch = async (userId: string, now: Date) => {
+  const bouts = await BoutModel.find({
+    userId,
+    from: moment(now).subtract(WATCH_DAYS, 'days').toDate(),
+    to: now,
+  })
+  return bouts.length > 0
+}
+
+// only for people with a goal or a watch in use
 export const buildLunchPep = async (userId: string, now = new Date()) => {
   const local = moment.tz(now, TZ)
+  const today = journalDay(now)
+  const goals = await todaysGoals(userId, today)
+  const hasGoal = goals.some(
+    (g) => LUNCH_GOAL_TYPES.includes(g.journalType) && g.value > 0
+  )
+  if (!hasGoal && !(await hasWatch(userId, now))) return null
+
   const earlier = Array.from({ length: BASELINE_DAYS }, (_, i) =>
     local.clone().subtract(i + 1, 'days')
   )
@@ -131,6 +151,5 @@ export const buildLunchPep = async (userId: string, now = new Date()) => {
   )
   if (activityMessage) return activityMessage
 
-  const today = journalDay(now)
-  return lunchPep(await todaysGoals(userId, today), today.dayOfYear())
+  return lunchPep(goals, today.dayOfYear())
 }
