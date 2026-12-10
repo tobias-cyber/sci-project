@@ -55,6 +55,7 @@ services:
       API_KEY: ${API_KEY:?set API_KEY in .env}
       OPENAI_API_KEY: ${OPENAI_API_KEY:?set OPENAI_API_KEY in .env}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      PEP_USER_IDS: ${PEP_USER_IDS:-}
     volumes:
       - dfu-data:/app/dfu
     logging: *logging

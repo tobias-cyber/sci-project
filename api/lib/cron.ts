@@ -12,6 +12,7 @@ import { getGoalInfo } from './routes/goals/utils.js'
 import { getCurrentPressureUlcers } from './routes/journal/utils.js'
 import { JournalType } from './constants.js'
 import { CronJob } from 'cron'
+import { buildGoalPeps, buildMorningPep, pepUserIds } from './pep/index.js'
 
 enum MessageType {
   Activity = 'activity',
@@ -466,7 +467,66 @@ const abTestingReminderJob = new CronJob('0 0 9-20 * * *', async () => {
   )
 })
 
+// sends at most once per day and reason, also across restarts
+const sendPepOnce = async (
+  user: User,
+  message: push.PushMessage,
+  reason: string
+) => {
+  const today = moment.tz('Europe/Stockholm').startOf('day')
+  const sent = await NotificationEventModel.find({
+    userId: user.id,
+    from: today.toDate(),
+    to: new Date(),
+  })
+  const cacheKey = `${user.id}-${reason}-${today.format('YYYY-MM-DD')}`
+  if (sent.some((e) => e.reason === reason) || (await redis.get(cacheKey))) {
+    return
+  }
+  await redis.set(cacheKey, message, 60 * 60 * 24)
+  await sendNotificationAndLog({ user, message, reason })
+}
+
+const forEachPepUser = async (run: (user: User) => Promise<void>) => {
+  if (!UserModel) return
+  for (const id of pepUserIds()) {
+    try {
+      const user = await UserModel.get(id)
+      if (user?.deviceId) await run(user)
+    } catch (error) {
+      console.error('Failed to send peppy notification', error)
+    }
+  }
+}
+
+const morningPepJob = new CronJob(
+  '0 0 9 * * *',
+  () =>
+    forEachPepUser(async (user) => {
+      const message = await buildMorningPep(user.id)
+      if (message) await sendPepOnce(user, message, 'pep:morning')
+    }),
+  null,
+  false,
+  'Europe/Stockholm'
+)
+
+const goalPepJob = new CronJob(
+  '30 */2 8-22 * * *',
+  () =>
+    forEachPepUser(async (user) => {
+      for (const { journalType, message } of await buildGoalPeps(user.id)) {
+        await sendPepOnce(user, message, `pep:goal:${journalType}`)
+      }
+    }),
+  null,
+  false,
+  'Europe/Stockholm'
+)
+
 job.start()
+morningPepJob.start()
+goalPepJob.start()
 journalJob.start()
 painAndSmellReminderJob.start()
 utiStatusReminderJob.start()
