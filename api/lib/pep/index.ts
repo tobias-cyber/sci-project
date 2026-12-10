@@ -3,10 +3,20 @@ import { Activity, GoalType } from '../constants.js'
 import BoutModel from '../db/models/Bout.js'
 import GoalModel from '../db/models/Goal.js'
 import JournalModel from '../db/models/Journal.js'
-import { goalPep, morningPep, type DayActivity } from './messages.js'
+import {
+  goalPep,
+  lunchActivityPep,
+  lunchPep,
+  morningPep,
+  type DayActivity,
+  type MorningActivity,
+} from './messages.js'
 
 const TZ = 'Europe/Stockholm'
 const BASELINE_DAYS = 7
+// the lunch message looks at 06:00-12:15
+const MORNING_FROM = { hour: 6, minute: 0 }
+const MORNING_TO = { hour: 12, minute: 15 }
 
 // Only these users get peppy notifications (comma separated ids). Empty = off.
 export const pepUserIds = () =>
@@ -33,6 +43,38 @@ const activityForDay = async (
   return { wornMinutes, activeMinutes }
 }
 
+// bouts are clipped to the window, so earlier days compare like with like
+const activityForMorning = async (
+  userId: string,
+  day: moment.Moment
+): Promise<MorningActivity> => {
+  const from = day.clone().startOf('day').set(MORNING_FROM)
+  const to = day.clone().startOf('day').set(MORNING_TO)
+  // a bout that started earlier can reach into the window
+  const bouts = await BoutModel.find({
+    userId,
+    from: from.clone().subtract(12, 'hours').toDate(),
+    to: to.toDate(),
+  })
+  let wornMinutes = 0
+  let activeMinutes = 0
+  let longestSitMinutes = 0
+  for (const bout of bouts) {
+    const start = new Date(bout.t).getTime()
+    const end = start + bout.minutes * 60_000
+    const minutes =
+      (Math.min(end, to.valueOf()) - Math.max(start, from.valueOf())) / 60_000
+    if (minutes <= 0) continue
+    wornMinutes += minutes
+    if (bout.activity === Activity.sedentary) {
+      longestSitMinutes = Math.max(longestSitMinutes, minutes)
+    } else {
+      activeMinutes += minutes
+    }
+  }
+  return { wornMinutes, activeMinutes, longestSitMinutes }
+}
+
 export const buildMorningPep = async (userId: string, now = new Date()) => {
   const yesterday = moment.tz(now, TZ).subtract(1, 'day')
   const earlier = Array.from({ length: BASELINE_DAYS }, (_, i) =>
@@ -45,23 +87,50 @@ export const buildMorningPep = async (userId: string, now = new Date()) => {
   )
 }
 
-export const buildGoalPeps = async (userId: string, now = new Date()) => {
-  // journal times are the phone's wall clock stored as UTC
-  const today = moment.utc(moment.tz(now, TZ).format('YYYY-MM-DD'))
+const todaysGoals = async (userId: string, today: moment.Moment) => {
   const goals = await GoalModel.find({ userId })
+  return Promise.all(
+    goals
+      .filter((goal) => goal.type === GoalType.journal)
+      .map(async ({ journalType, value }) => {
+        const entries = await JournalModel.find(
+          {
+            userId,
+            from: today.clone().startOf('day').toDate(),
+            to: today.clone().endOf('day').toDate(),
+          },
+          { type: journalType }
+        )
+        return { journalType, value, progress: entries.length }
+      })
+  )
+}
+
+// journal times are the phone's wall clock stored as UTC
+const journalDay = (now: Date) =>
+  moment.utc(moment.tz(now, TZ).format('YYYY-MM-DD'))
+
+export const buildGoalPeps = async (userId: string, now = new Date()) => {
+  const today = journalDay(now)
   const peps = []
-  for (const goal of goals) {
-    if (goal.type !== GoalType.journal) continue
-    const entries = await JournalModel.find(
-      {
-        userId,
-        from: today.clone().startOf('day').toDate(),
-        to: today.clone().endOf('day').toDate(),
-      },
-      { type: goal.journalType }
-    )
-    const message = goalPep(goal, entries.length, today.dayOfYear())
+  for (const goal of await todaysGoals(userId, today)) {
+    const message = goalPep(goal, goal.progress, today.dayOfYear())
     if (message) peps.push({ journalType: goal.journalType, message })
   }
   return peps
+}
+
+export const buildLunchPep = async (userId: string, now = new Date()) => {
+  const local = moment.tz(now, TZ)
+  const earlier = Array.from({ length: BASELINE_DAYS }, (_, i) =>
+    local.clone().subtract(i + 1, 'days')
+  )
+  const activityMessage = lunchActivityPep(
+    await activityForMorning(userId, local),
+    await Promise.all(earlier.map((day) => activityForMorning(userId, day)))
+  )
+  if (activityMessage) return activityMessage
+
+  const today = journalDay(now)
+  return lunchPep(await todaysGoals(userId, today), today.dayOfYear())
 }

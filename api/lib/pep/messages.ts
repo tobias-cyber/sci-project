@@ -90,3 +90,94 @@ export const goalPep = (
   if (!texts || !(goal.value > 0) || progress < goal.value) return null
   return { title: '🎉 Målet nått!', body: pick(texts(goal.value), seed) }
 }
+
+const COUNT_NAMES: Record<string, string> = {
+  pressureRelease: 'tryckavlastningar',
+  bladderEmptying: 'blåstömningar',
+}
+
+// Looks ahead rather than back, and never says that someone is behind.
+// Used when the morning's watch data gives nothing to praise or is not synced.
+export const lunchPep = (
+  goals: { journalType: string; value: number; progress: number }[],
+  seed: number
+): PepMessage | null => {
+  const known = goals.filter((g) => COUNT_NAMES[g.journalType] && g.value > 0)
+  const open = known.filter((g) => g.progress < g.value)
+  // everything is already done: leave the person alone
+  if (known.length > 0 && open.length === 0) return null
+
+  const started = open.find((g) => g.progress > 0)
+  if (started) {
+    return {
+      title: '🫎 Halvvägs genom dagen!',
+      body: `Du har gjort ${started.progress} av ${started.value} ${COUNT_NAMES[started.journalType]}. Bra start!`,
+    }
+  }
+
+  const general = [
+    {
+      title: '🦅 Lunchdags!',
+      body: 'En liten runda efter maten ger ny energi.',
+    },
+  ]
+  if (open.some((g) => g.journalType === 'pressureRelease')) {
+    general.push({
+      title: '🐢 En paus för dig',
+      body: 'Passa på att tryckavlasta nu, det är du värd.',
+    })
+  }
+  return pick(general, seed)
+}
+
+// a morning needs this much recorded time before it says anything
+export const MIN_MORNING_WORN_MINUTES = 120
+// sitting still for at most this long at a stretch is worth praising
+const SHORT_SIT_MINUTES = 45
+
+export type MorningActivity = DayActivity & { longestSitMinutes: number }
+
+// Praises one thing about the morning so far, or nothing. Compares with the
+// same hours on earlier days.
+export const lunchActivityPep = (
+  today: MorningActivity,
+  earlierDays: MorningActivity[]
+): PepMessage | null => {
+  if (today.wornMinutes < MIN_MORNING_WORN_MINUTES) return null
+
+  const baseline = earlierDays.filter(
+    (d) => d.wornMinutes >= MIN_MORNING_WORN_MINUTES
+  )
+  const average = (value: (d: MorningActivity) => number) =>
+    baseline.length >= MIN_BASELINE_DAYS
+      ? Math.round(baseline.reduce((sum, d) => sum + value(d), 0) / baseline.length)
+      : null
+
+  const active = Math.round(today.activeMinutes)
+  const usualActive = average((d) => d.activeMinutes)
+  if (
+    usualActive !== null &&
+    active - usualActive >= Math.max(10, usualActive * 0.2)
+  ) {
+    return {
+      title: '🦅 Vilken förmiddag!',
+      body: `Du har varit aktiv i ${active} minuter hittills, ${active - usualActive} mer än du brukar vid den här tiden.`,
+    }
+  }
+
+  const longest = Math.round(today.longestSitMinutes)
+  if (longest <= SHORT_SIT_MINUTES) {
+    return {
+      title: '🫎 Snyggt rörligt!',
+      body: `Du har som längst suttit still ${longest} minuter i sträck i förmiddags. Fortsätt så!`,
+    }
+  }
+  const usualLongest = average((d) => d.longestSitMinutes)
+  if (usualLongest !== null && usualLongest - longest >= 20) {
+    return {
+      title: '🫎 Bra avbrutet!',
+      body: `Ditt längsta stillasittande i förmiddags var ${usualLongest - longest} minuter kortare än vanligt.`,
+    }
+  }
+  return null
+}

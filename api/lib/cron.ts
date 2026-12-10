@@ -12,7 +12,12 @@ import { getGoalInfo } from './routes/goals/utils.js'
 import { getCurrentPressureUlcers } from './routes/journal/utils.js'
 import { JournalType } from './constants.js'
 import { CronJob } from 'cron'
-import { buildGoalPeps, buildMorningPep, pepUserIds } from './pep/index.js'
+import {
+  buildGoalPeps,
+  buildLunchPep,
+  buildMorningPep,
+  pepUserIds,
+} from './pep/index.js'
 
 enum MessageType {
   Activity = 'activity',
@@ -511,6 +516,18 @@ const morningPepJob = new CronJob(
   'Europe/Stockholm'
 )
 
+const lunchPepJob = new CronJob(
+  '0 15 12 * * *',
+  () =>
+    forEachPepUser(async (user) => {
+      const message = await buildLunchPep(user.id)
+      if (message) await sendPepOnce(user, message, 'pep:lunch')
+    }),
+  null,
+  false,
+  'Europe/Stockholm'
+)
+
 const goalPepJob = new CronJob(
   '30 */2 8-22 * * *',
   () =>
@@ -526,6 +543,7 @@ const goalPepJob = new CronJob(
 
 job.start()
 morningPepJob.start()
+lunchPepJob.start()
 goalPepJob.start()
 journalJob.start()
 painAndSmellReminderJob.start()

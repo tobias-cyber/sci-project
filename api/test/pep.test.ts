@@ -1,4 +1,9 @@
-import { goalPep, morningPep } from '../lib/pep/messages'
+import {
+  goalPep,
+  lunchActivityPep,
+  lunchPep,
+  morningPep,
+} from '../lib/pep/messages'
 
 const day = (activeMinutes: number, wornMinutes = 600) => ({
   activeMinutes,
@@ -46,5 +51,59 @@ describe('goalPep', () => {
   it('skips unknown goal types and empty goals', () => {
     expect(goalPep({ journalType: 'painLevel', value: 1 }, 5, 0)).toBeNull()
     expect(goalPep({ ...goal, value: 0 }, 0, 0)).toBeNull()
+  })
+})
+
+describe('lunchPep', () => {
+  const goal = (progress: number) => ({
+    journalType: 'pressureRelease',
+    value: 8,
+    progress,
+  })
+
+  it('counts what has been done so far', () => {
+    expect(lunchPep([goal(3)], 0)?.body).toContain('3 av 8 tryckavlastningar')
+  })
+
+  it('is general when nothing is logged yet', () => {
+    expect(lunchPep([goal(0)], 0)?.title).toContain('Lunchdags')
+    expect(lunchPep([goal(0)], 1)?.body).toContain('tryckavlasta')
+  })
+
+  it('does not mention pressure release without such a goal', () => {
+    expect(lunchPep([], 1)?.title).toContain('Lunchdags')
+  })
+
+  it('stays quiet when all goals are done', () => {
+    expect(lunchPep([goal(8)], 0)).toBeNull()
+  })
+})
+
+describe('lunchActivityPep', () => {
+  const morning = (activeMinutes: number, longestSitMinutes = 90, wornMinutes = 300) => ({
+    activeMinutes,
+    longestSitMinutes,
+    wornMinutes,
+  })
+  const earlier = [morning(20), morning(20), morning(20)]
+
+  it('praises more activity than usual at this time', () => {
+    expect(lunchActivityPep(morning(35), earlier)?.body).toContain('35 minuter hittills, 15 mer')
+  })
+
+  it('praises short sitting stretches', () => {
+    expect(lunchActivityPep(morning(20, 40), earlier)?.body).toContain('40 minuter i sträck')
+  })
+
+  it('praises a clearly shorter longest stretch than usual', () => {
+    expect(lunchActivityPep(morning(20, 60), earlier)?.body).toContain('30 minuter kortare')
+  })
+
+  it('says nothing about an ordinary morning', () => {
+    expect(lunchActivityPep(morning(20), earlier)).toBeNull()
+  })
+
+  it('says nothing when too little has been synced', () => {
+    expect(lunchActivityPep(morning(60, 10, 90), earlier)).toBeNull()
   })
 })
