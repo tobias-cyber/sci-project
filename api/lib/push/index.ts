@@ -46,11 +46,14 @@ export const send = ({
   message: PushMessage
   action?: string
 }) => {
-  const body: PushNotifications.Data = {
+  // the library passes pushType on to APNs, but its types do not list it
+  const body: PushNotifications.Data & { pushType: 'alert' } = {
     title: message.title,
     body: message.body,
     sound: 'default',
     topic: process.env.APN_TOPIC,
+    // without apns-push-type, APNs accepts the push but iOS may never show it
+    pushType: 'alert',
   }
   if (action) {
     body.action = action
