@@ -1,4 +1,5 @@
 import express from 'express'
+import { requireApiKey } from '../api-key.js'
 import { type ValidatedRequest } from 'express-joi-validation'
 import { getQuery, type GetQuerySchema } from '../validation.js'
 import { energyForPeriod, fillEnergyFromCounts } from './utils.js'
@@ -36,6 +37,7 @@ router.get('/:id/stats', async (req, res) => {
 
 router.get(
   '/:id/fill',
+  requireApiKey,
   getQuery,
   async (req: ValidatedRequest<GetQuerySchema>, res: any) => {
     const { id } = req.params

@@ -140,7 +140,7 @@ router.get('/:userId/image', async (req, res: any) => {
 
     return sendImageResponse(res, image.data, image.mimeType)
   } catch (error) {
-    console.error('Error saving image for user', userId, error)
+    console.error('Error saving image', error)
     return res.sendStatus(500)
   } finally {
     imageGenerationLocks.delete(generationKey)

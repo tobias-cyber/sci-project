@@ -4,7 +4,6 @@ import Journal from '../../db/models/Journal.js'
 import { getQuery, type GetQuerySchema } from '../validation.js'
 import { Activity, JournalType } from '../../constants.js'
 import {
-  fillMockData,
   getCurrentPain,
   getCurrentPressureUlcers,
   getCurrentSpasticity,
@@ -209,7 +208,6 @@ router.delete('/:userId/:id', async (req, res) => {
 
   try {
     const journalEntry = await Journal.delete(id)
-    console.log('deleted.journalEntry', journalEntry)
     if (journalEntry?.type == JournalType.exercise) {
       await removeBout(userId, (journalEntry.info as any).bout.toString())
     } else if (journalEntry?.type === JournalType.selfAssessedPhysicalActivity) {
@@ -267,14 +265,6 @@ router.get(
     }
   }
 )
-
-router.get('/:id/mock', async (req, res) => {
-  await fillMockData(req.params.id)
-
-  res.json({
-    message: 'ok',
-  })
-})
 
 router.get(
   '/:id/:type',

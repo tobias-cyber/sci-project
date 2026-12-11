@@ -1,4 +1,5 @@
 import express from 'express'
+import { requireApiKey } from '../api-key.js'
 import { type ValidatedRequest } from 'express-joi-validation'
 import AccelCountModel from '../../db/models/AccelCount.js'
 import AccelModel from '../../db/models/Accel.js'
@@ -66,8 +67,6 @@ router.post('/', userBody, async (req, res: any) => {
 
 router.get('/:id', async (req, res: any) => {
   const { id } = req.params
-  console.log('GET /users/:id', id)
-
   try {
     const result = await UserModel.get(id)
 
@@ -118,7 +117,7 @@ router.patch(
   }
 )
 
-router.post('/:id/data', async (req, res: any) => {
+router.post('/:id/data', requireApiKey, async (req, res: any) => {
   const { id } = req.params
   const { hrDataPoints, accelDataPoints } = handleFitbitData(req.body)
 
@@ -142,8 +141,6 @@ router.post(
     if (!email || !password) {
       return res.sendStatus(400)
     }
-    console.log('POST /users/login', email)
-
     try {
       const user = await UserModel.login(email, password)
       return res.send(await returnUser(user))

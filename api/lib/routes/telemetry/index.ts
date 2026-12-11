@@ -1,4 +1,5 @@
 import express from 'express'
+import { requireApiKey } from '../api-key.js'
 import { type ValidatedRequest } from 'express-joi-validation'
 import TelemetryModel from '../../db/models/Telemetry.js'
 import { getQuery, type GetQuerySchema } from '../validation.js'
@@ -7,6 +8,7 @@ const router = express.Router()
 
 router.get(
   '/:id',
+  requireApiKey,
   getQuery,
   async (req: ValidatedRequest<GetQuerySchema>, res: any) => {
     const { id } = req.params

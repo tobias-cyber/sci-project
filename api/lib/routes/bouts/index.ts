@@ -1,9 +1,9 @@
 import express from 'express'
+import { requireApiKey } from '../api-key.js'
 import { type ValidatedRequest } from 'express-joi-validation'
 import { getQuery, type GetQuerySchema } from '../validation.js'
 import {
   boutsForPeriod,
-  fillMockData,
   mergeBoutsForUser,
   removeBout,
   saveBout,
@@ -61,19 +61,7 @@ router.delete('/:userId/:id', async (req, res) => {
   }
 })
 
-router.get('/:userId/mock', async (req, res) => {
-  const { userId } = req.params
-
-  try {
-    await fillMockData(userId)
-    res.send({ ok: true })
-  } catch (e) {
-    console.log('GET /bouts/:userId/mock', e)
-    res.sendStatus(500)
-  }
-})
-
-router.post('/:userId/merge', async (req, res) => {
+router.post('/:userId/merge', requireApiKey, async (req, res) => {
   const { userId } = req.params
   const { maxGapMinutes, from, to } = req.body
 
